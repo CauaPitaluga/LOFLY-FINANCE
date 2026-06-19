@@ -187,8 +187,12 @@ function carregarDados() {
       return;
     } catch(e) {}
   }
-  if (!raw) { criarDadosExemplo(); return; }
-  try {
+if (!raw) {
+  dividas = [];
+  proximoId = 1;
+  salvarDados();
+  return;
+}  try {
     const d   = JSON.parse(raw);
     dividas   = d.dividas   || [];
     proximoId = d.proximoId || 1;
@@ -868,51 +872,22 @@ document.querySelectorAll("th.th-sortable").forEach((th) => {
     }
   });
 });
-
-
-function criarDadosExemplo() {
-  const hoje    = new Date();
-  const diaHoje = hoje.getDate();
-  const mes     = hoje.getMonth() + 1;
-  const proxMes = mes === 12 ? 1 : mes + 1;
-
-  dividas = [
-    {
-      id: proximoId++, credor: "Banco Alfa",
-      nomeDivida: "Empréstimo pessoal",
-      valor: 1250.50, vencimento: Math.max(1, diaHoje - 2),
-      mesVencimento: mes, status: "pendente",
-      parcelado: true, parcAtual: 4, parcTotal: 12,
-      criadoEm: new Date().toISOString(), dataPagamento: null
-    },
-    {
-      id: proximoId++, credor: "Cartão Visa",
-      nomeDivida: "Fatura do cartão",
-      valor: 480.90, vencimento: Math.min(31, diaHoje + 2),
-      mesVencimento: mes, status: "pendente",
-      parcelado: false, parcAtual: null, parcTotal: null,
-      criadoEm: new Date().toISOString(), dataPagamento: null
-    },
-    {
-      id: proximoId++, credor: "Imobiliária Lar",
-      nomeDivida: "Aluguel",
-      valor: 950.00, vencimento: 5,
-      mesVencimento: mes, status: "pago",
-      parcelado: false, parcAtual: null, parcTotal: null,
-      criadoEm: new Date(Date.now() - 86400000 * 10).toISOString(),
-      dataPagamento: new Date(Date.now() - 86400000 * 3).toISOString()
-    },
-    {
-      id: proximoId++, credor: "Financeira Norte",
-      nomeDivida: "Parcela do financiamento",
-      valor: 620.00, vencimento: 10,
-      mesVencimento: proxMes, status: "pendente",
-      parcelado: true, parcAtual: 7, parcTotal: 24,
-      criadoEm: new Date().toISOString(), dataPagamento: null
-    }
-  ];
-  salvarDados();
+if (!localStorage.getItem(STORAGE_KEY)) {
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({ dividas: [], proximoId: 1 })
+  );
 }
+
+window.addEventListener("load", () => {
+  try {
+    carregarDados();
+    atualizarIndicadoresOrdenacao();
+    atualizarTela();
+  } catch (e) {
+    console.error("Erro ao inicializar sistema:", e);
+  }
+});
 
 aplicarTemaMensal();
 iniciarModoEscuro();
